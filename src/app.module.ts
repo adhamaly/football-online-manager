@@ -4,14 +4,18 @@ import { UsersModule } from './users/users.module';
 import { TeamsModule } from './teams/teams.module';
 import { TransfersModule } from './transfers/transfers.module';
 import { PlayersModule } from './players/players.module';
+import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
     AuthModule,
     UsersModule,
     TeamsModule,
     TransfersModule,
     PlayersModule,
+    PrismaModule,
   ],
   controllers: [],
   providers: [],

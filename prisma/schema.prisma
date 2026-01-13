@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  team Team?
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  name      String
+  budget    Int
+  createdAt DateTime @default(now())
+
+  user              User         @relation(fields: [userId], references: [id])
+  players           TeamPlayer[]
+  outgoingTransfers Transfer[]   @relation("OutgoingTransfers")
+  incomingTransfers Transfer[]   @relation("IncomingTransfers")
+
+  @@index([name])
+}
+
+model Player {
+  id        String   @id @default(uuid())
+  name      String
+  position  Position
+  createdAt DateTime @default(now())
+
+  teamPlayers TeamPlayer[]
+  transfers   Transfer[]
+}
+
+model TeamPlayer {
+  id       String @id @default(uuid())
+  teamId   String
+  playerId String
+
+  team           Team            @relation(fields: [teamId], references: [id])
+  player         Player          @relation(fields: [playerId], references: [id])
+  transferMarket TransferMarket?
+
+  @@unique([teamId, playerId])
+  @@index([teamId])
+  @@index([playerId])
+}
+
+model TransferMarket {
+  id           String   @id @default(uuid())
+  teamPlayerId String   @unique
+  askingPrice  Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  teamPlayer TeamPlayer @relation(fields: [teamPlayerId], references: [id])
+
+  @@index([askingPrice])
+}
+
+model Transfer {
+  id          String   @id @default(uuid())
+  playerId    String
+  fromTeamId  String
+  toTeamId    String
+  askingPrice Int
+  paidPrice   Int
+  createdAt   DateTime @default(now())
+
+  player   Player @relation(fields: [playerId], references: [id])
+  fromTeam Team   @relation("OutgoingTransfers", fields: [fromTeamId], references: [id])
+  toTeam   Team   @relation("IncomingTransfers", fields: [toTeamId], references: [id])
+
+  @@index([playerId])
+  @@index([fromTeamId])
+  @@index([toTeamId])
+}
+
+enum Position {
+  GOALKEEPER
+  DEFENDER
+  MIDFIELDER
+  ATTACKER
+}

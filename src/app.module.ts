@@ -6,6 +6,7 @@ import { TransfersModule } from './transfers/transfers.module';
 import { PlayersModule } from './players/players.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { MessagingModule } from './messaging/messaging.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module';
     TransfersModule,
     PlayersModule,
     PrismaModule,
+    MessagingModule,
   ],
   controllers: [],
   providers: [],

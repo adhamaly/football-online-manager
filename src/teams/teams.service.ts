@@ -9,6 +9,17 @@ export class TeamsService {
 
   constructor(private prisma: PrismaService) {}
 
+  async getTeamByUserId(userId: string) {
+    return await this.prisma.team.findFirst({
+      where: {
+        userId,
+      },
+      include: {
+        players: { include: { player: true } },
+      },
+    });
+  }
+
   async createInitialTeam(userId: string) {
     try {
       await this.prisma.$transaction(async (tx) => {

@@ -26,6 +26,6 @@ import { MessagingModule } from 'src/messaging/messaging.module';
   ],
   providers: [AuthService, JwtStrategy],
   controllers: [AuthController],
-  exports: [JwtModule, PassportModule],
+  exports: [JwtModule],
 })
 export class AuthModule {}
